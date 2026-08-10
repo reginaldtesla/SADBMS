@@ -26,6 +26,7 @@ SADBMS (Service and Attachment Database Management System) is a Laravel app for 
 - Search profiles by name, email, department, or ID
 - Edit records and update profile photos
 - Remove profiles (admin only)
+- Import and export personnel records as CSV (admin only)
 - Register admins only after a one-time code is received at the configured admin email
 
 ## Project Structure
@@ -150,6 +151,11 @@ Wrong-role URLs return **403**.
 | GET | `/editprofile/{id}` | Edit form |
 | POST | `/editprofile` | Save edits |
 | GET/POST | `/removeprofile` | Find and delete profiles |
+| GET | `/export` | Export personnel page |
+| POST | `/export` | Download personnel CSV |
+| GET | `/import` | Import personnel page |
+| GET | `/import/template` | Download CSV template |
+| POST | `/import` | Upload and import CSV |
 
 ### Personnel (`auth` + `role:personnel`)
 

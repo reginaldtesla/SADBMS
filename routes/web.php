@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PersonnelImportExportController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
@@ -81,6 +82,12 @@ Route::middleware(['auth', 'nocache', 'role:admin'])->group(function () {
     Route::get('/addprofile', function () {
         return view('addprofile');
     });
+
+    Route::get('/export', [PersonnelImportExportController::class, 'exportPage']);
+    Route::post('/export', [PersonnelImportExportController::class, 'export']);
+    Route::get('/import', [PersonnelImportExportController::class, 'importPage']);
+    Route::get('/import/template', [PersonnelImportExportController::class, 'downloadTemplate']);
+    Route::post('/import', [PersonnelImportExportController::class, 'import']);
 });
 
 // Personnel-only routes

@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/css/search-profile.css',
                 'resources/css/remove-profile.css',
                 'resources/css/edit-profile.css',
+                'resources/css/import-export.css',
                 'resources/css/personneldashboard.css',
                 'resources/js/profile-camera.js',
             ],

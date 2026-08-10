@@ -13,6 +13,8 @@
                 ['path' => 'viewprofile', 'icon' => 'group', 'label' => 'View Profiles'],
                 ['path' => 'searchprofile', 'icon' => 'search', 'label' => 'Search Profile'],
                 ['path' => 'removeprofile', 'icon' => 'delete', 'label' => 'Remove Profile'],
+                ['path' => 'export', 'icon' => 'download', 'label' => 'Export'],
+                ['path' => 'import', 'icon' => 'upload', 'label' => 'Import'],
             ];
         @endphp
         @foreach ($adminNav as $item)
