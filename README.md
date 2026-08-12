@@ -7,6 +7,7 @@ SADBMS (Service and Attachment Database Management System) is a Laravel app for 
 - Laravel 12 (PHP 8.2+)
 - MySQL database
 - Role-based accounts: `admin` and `personnel` (chosen at signup)
+- Google sign-in / sign-up for **personnel only** (admins use username and password)
 - Single login that redirects by stored role
 - Route guards via `role` middleware (`admin` vs `personnel`)
 - Admin registration protected by a verification code emailed to `ADMIN_REGISTRATION_EMAIL`
@@ -47,13 +48,14 @@ SADBMS (Service and Attachment Database Management System) is a Laravel app for 
     cp .env.example .env
     ```
 2. Configure `.env`:
-    - **App:** `APP_URL` (e.g. `http://sadbms.test` or `http://localhost:8000`)
+    - **App:** `APP_URL` (local: `http://sadbms.test`; production: `https://sadbms.tesnet.xyz`)
     - **Database:** `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
     - **Mail (required for admin codes and password reset):**
       - `MAIL_MAILER=smtp` (use `log` only for local debugging — mail will not leave the server)
       - `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`
       - `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`
       - `ADMIN_REGISTRATION_EMAIL` — inbox that receives admin signup verification codes
+    - **Google (personnel only):** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`
 3. Install dependencies:
     ```bash
     composer install
@@ -103,15 +105,45 @@ After changing mail settings:
 php artisan config:clear
 ```
 
+### Google sign-in (personnel only)
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → create an **OAuth 2.0 Client ID** (Web application).
+2. Add authorized JavaScript origins and redirect URIs:
+
+   | | Local | Production |
+   |---|--------|------------|
+   | Origin | `http://sadbms.test` | `https://sadbms.tesnet.xyz` |
+   | Redirect | `http://sadbms.test/auth/google/callback` | `https://sadbms.tesnet.xyz/auth/google/callback` |
+
+3. On the server (https://sadbms.tesnet.xyz), set:
+
+```env
+APP_URL=https://sadbms.tesnet.xyz
+SESSION_SECURE_COOKIE=true
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=https://sadbms.tesnet.xyz/auth/google/callback
+```
+
+`APP_URL` must match the site you open in the browser. Then:
+
+```bash
+php artisan config:clear
+php artisan migrate
+```
+
+Admins cannot use Google. If a Google email already belongs to an admin account, sign-in is rejected.
+
 ## Authentication Flow
 
 1. Visit `/` (or `/login`) for the single login form — no admin/personnel toggle.
 2. Visit `/register` to create an account and choose role (`admin` or `personnel`).
-3. Admin signup: request a verification code → code is emailed to `ADMIN_REGISTRATION_EMAIL` → enter the code to finish registration.
-4. After login:
+3. Personnel can also use **Continue with Google** on login or signup.
+4. Admin signup: request a verification code → code is emailed to `ADMIN_REGISTRATION_EMAIL` → enter the code to finish registration.
+5. After login:
    - `admin` → `/dashboard`
    - `personnel` → `/personnelsdashboard`
-5. Forgot password: `/forgot-password` → email reset link → `/reset-password/{token}`.
+6. Forgot password: `/forgot-password` → email reset link → `/reset-password/{token}`.
 
 ## Roles and Access
 
@@ -130,6 +162,8 @@ Wrong-role URLs return **403**.
 |--------|------|---------|
 | GET | `/`, `/login` | Login |
 | POST | `/login` | Authenticate |
+| GET | `/auth/google` | Start Google OAuth (personnel) |
+| GET | `/auth/google/callback` | Google OAuth callback |
 | GET | `/register` | Signup |
 | POST | `/register` | Create account |
 | POST | `/send-admin-code` | Send admin verification code |

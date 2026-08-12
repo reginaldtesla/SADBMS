@@ -64,6 +64,11 @@
 
                         <button type="submit" class="login-submit">Login</button>
                     </form>
+
+                    <div class="auth-divider"><span>or</span></div>
+
+                    @include('partials.google-auth-button', ['googleLabel' => 'Continue with Google'])
+                    <p class="google-auth-hint">Personnel can sign in or sign up with Google. Admins must use username and password.</p>
                 </div>
             </div>
         </main>

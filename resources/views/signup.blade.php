@@ -111,6 +111,12 @@
 
                     <button type="submit" class="signup-submit">Sign Up</button>
                 </form>
+
+                <div id="googleAuthContainer">
+                    <div class="auth-divider"><span>or</span></div>
+                    @include('partials.google-auth-button', ['googleLabel' => 'Sign up with Google'])
+                    <p class="google-auth-hint">Google creates a personnel account only. Admin signup still uses the verification code.</p>
+                </div>
             </div>
         </div>
     </main>
@@ -123,6 +129,7 @@
         const emailFieldContainer = document.getElementById('emailFieldContainer');
         const emailInput = document.getElementById('email-address');
         const adminCodeForm = document.getElementById('adminCodeForm');
+        const googleAuthContainer = document.getElementById('googleAuthContainer');
 
         const codeSentFlash = document.getElementById('codeSentFlash');
 
@@ -136,6 +143,7 @@
                 emailInput.required = true;
                 adminCodeForm.classList.add('is-visible');
                 codeSentFlash?.classList.add('is-visible');
+                googleAuthContainer?.classList.add('is-hidden');
             } else {
                 secretCodeContainer.classList.remove('is-open');
                 secretCodeInput.required = false;
@@ -144,6 +152,7 @@
                 emailInput.required = true;
                 adminCodeForm.classList.remove('is-visible');
                 codeSentFlash?.classList.remove('is-visible');
+                googleAuthContainer?.classList.remove('is-hidden');
             }
         }
 
